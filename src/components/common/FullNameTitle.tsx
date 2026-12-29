@@ -38,6 +38,7 @@ import styles from './FullNameTitle.module.scss';
 type OwnProps = {
   peer: ApiPeer | CustomPeer;
   className?: string;
+  numberPrefixes?: string[];
   style?: string;
   isScrolling?: boolean;
   isScrollingPaused?: boolean;
@@ -60,6 +61,7 @@ type OwnProps = {
 
 const FullNameTitle = ({
   className,
+  numberPrefixes,
   style,
   isScrolling,
   isScrollingPaused,
@@ -128,7 +130,12 @@ const FullNameTitle = ({
     return undefined;
   }, [customPeer, isSavedDialog, isSavedMessages, lang, realPeer]);
   const botVerificationIconId = !isSavedMessages && !isSavedDialog ? realPeer?.botVerificationIconId : undefined;
-  const renderedTitle = useMemo(() => specialTitle || renderText(title || ''), [specialTitle, title]);
+  const renderedTitle = useMemo(() => {
+    if (specialTitle) return specialTitle;
+    if (!title || !numberPrefixes) return renderText(title || '');
+
+    return renderNumberMatches(title, numberPrefixes);
+  }, [specialTitle, title, numberPrefixes]);
 
   return (
     <div
@@ -199,5 +206,26 @@ const FullNameTitle = ({
     </div>
   );
 };
+
+function renderNumberMatches(title: string, prefixes: string[]) {
+  const parts: React.ReactNode[] = [];
+  let offset = 0;
+  for (const match of title.matchAll(/\p{Nd}+/gu)) {
+    const prefix = prefixes.find((value) => match[0].startsWith(value));
+    if (!prefix) continue;
+
+    const end = match.index + prefix.length;
+    if (/^[\uFE0F\u20E3]/.test(title.slice(end))) continue;
+
+    parts.push(
+      ...renderText(title.slice(offset, match.index)),
+      <mark className="picker-number-match" key={end}>{prefix}</mark>,
+    );
+    offset = end;
+  }
+
+  parts.push(...renderText(title.slice(offset)));
+  return parts;
+}
 
 export default memo(FullNameTitle);

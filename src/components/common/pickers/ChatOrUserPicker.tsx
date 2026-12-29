@@ -7,7 +7,7 @@ import { getActions, getGlobal, withGlobal } from '../../../global';
 import type { GlobalState } from '../../../global/types';
 import type { AnimationLevel, ThreadId } from '../../../types';
 
-import { PEER_PICKER_ITEM_HEIGHT_PX, TOPICS_SLICE } from '../../../config';
+import { ANIMATION_LEVEL_MIN, PEER_PICKER_ITEM_HEIGHT_PX, TOPICS_SLICE } from '../../../config';
 import {
   getCanPostInChat, getGroupStatus, getOrderedTopics, getUserStatus, isUserOnline,
 } from '../../../global/helpers';
@@ -239,6 +239,8 @@ const ChatOrUserPicker = ({
     }
   });
 
+  const numberPrefixes = useMemo(() => search.match(/\p{Nd}+/gu)?.sort((a, b) => b.length - a.length), [search]);
+
   const renderChatItem = useCallback((id: string, index: number) => {
     const global = getGlobal();
     let peer = selectPeer(global, id);
@@ -296,6 +298,7 @@ const ChatOrUserPicker = ({
           <div className="title-wrapper">
             <FullNameTitle
               className="item-title"
+              numberPrefixes={numberPrefixes}
               peer={peer}
               isMonoforum={Boolean(monoforumChannel)}
               isSavedMessages={isSelf}
@@ -323,7 +326,7 @@ const ChatOrUserPicker = ({
         onClick={() => handleClick(id)}
       />
     );
-  }, [currentUserId, lang, viewportOffset, selectedIds]);
+  }, [currentUserId, lang, viewportOffset, selectedIds, numberPrefixes]);
 
   function renderTopicList() {
     return (
@@ -459,7 +462,9 @@ const ChatOrUserPicker = ({
       hasCloseButton
       isBackButton={Boolean(forumId)}
       headerClassName="modal-header-condensed-wide"
-      className={buildClassName('ChatOrUserPicker', className)}
+      className={buildClassName(
+        'ChatOrUserPicker', className, animationLevel !== ANIMATION_LEVEL_MIN && 'animate-matches',
+      )}
       isLowStackPriority={isLowStackPriority}
       isNativeDialog={isNativeDialog}
       onClose={handleModalClose}
