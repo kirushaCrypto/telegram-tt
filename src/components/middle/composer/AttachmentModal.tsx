@@ -56,6 +56,7 @@ import DropdownMenu from '../../ui/DropdownMenu';
 import MediaEditor, { type MediaEditorResult } from '../../ui/mediaEditor/MediaEditor';
 import MenuItem from '../../ui/MenuItem';
 import Modal from '../../ui/Modal';
+import AttachmentCopyReview from './AttachmentCopyReview';
 import AttachmentModalItem from './AttachmentModalItem';
 import CustomSendMenu from './CustomSendMenu.async';
 import MessageInput from './MessageInput.async';
@@ -915,6 +916,9 @@ const AttachmentModal = ({
             />
           ))}
         </div>
+        {isOpen && !isEditing && isSendingCompressed && !editingAttachment && !hasPreparingAttachments && (
+          <AttachmentCopyReview attachments={attachments} onUpdate={onAttachmentsUpdate} />
+        )}
         {shouldShowGifSeparateHint && (
           <div className={styles.gifSeparateHint}>{lang('AttachmentGifSeparateHint')}</div>
         )}

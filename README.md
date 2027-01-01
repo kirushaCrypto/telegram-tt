@@ -1,3 +1,23 @@
+# Review Exact Copies · Telegram Web A
+
+Catch the same photo twice in an album before sending it. Select a JPEG or PNG and a renamed copy, then choose **Review** in the attachment preview. Tap either file to inspect its dimensions, size and format. **Cancel** keeps both. **Remove copy** drops only the later selection from this draft. The original files stay on the device.
+
+This is a proposed feature for Web A 13.0.9, based on [Ajaxy/telegram-tt at 5ccf8da8](https://github.com/Ajaxy/telegram-tt/tree/5ccf8da8192c3013ef64609d4624dc94b33a3c6a). The upstream build in `dist/` predates the feature. Run from source using the [local setup](#local-setup) and [dev server](#dev-mode) below.
+
+### How it works
+
+- [Attachment preview](src/components/middle/composer/AttachmentModal.tsx) opens the [review sheet](src/components/middle/composer/AttachmentCopyReview.tsx) for new photo drafts. It uses the existing draft update and URL cleanup path.
+- [Local comparison](src/components/middle/composer/helpers/findExactPhotoCopy.ts) groups original files by size and checks equal-size candidates byte for byte in 256 KiB chunks. It performs no uploads. A changed draft invalidates its previous result.
+- Review one pair at a time. The scan skips edited photos, spoilers, files sent as documents and unreadable files. Re-encoded or visually similar photos only match if their bytes are identical.
+
+### Verification
+
+Run `npm test -- findExactPhotoCopy` for the [focused tests](src/components/middle/composer/helpers/findExactPhotoCopy.test.ts). For a manual check, attach three distinct photos plus a renamed copy of the first. Cancel once, verify all four remain, then review and remove the copy. The first three should remain in order. Attach two different photos with the same filename to verify that names alone never trigger a match.
+
+The submission video places the working Web A dialogs inside a phone frame. The opening selection screen and camera transitions are presentation elements. [GPL-3.0-or-later](LICENSE).
+
+---
+
 # Telegram Web A
 
 This project won the first prize 🥇 at [Telegram Lightweight Client Contest](https://contest.com/javascript-web-3) and now is an official Telegram client available to anyone at [web.telegram.org/a](https://web.telegram.org/a).
